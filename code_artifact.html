@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دەفتەر پلان — پلانەر و ڕێکخەری کارەکان</title>
+  <!-- فۆنتەکانی کوردی و عەرەبی بۆ خوێندنەوەی ڕوون -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            kurdish: ['"Noto Sans Arabic"', 'Vazirmatn', 'Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans Arabic", Vazirmatn, Cairo, system-ui, sans-serif;
+    }
+    .glass-header {
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-slate-50 via-white to-slate-100 text-slate-900 dark:from-slate-950 dark:via-slate-950 dark:to-slate-900 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- سەرپەڕەی ماڵپەڕ (RTL Header) -->
+  <header class="sticky top-0 z-40 glass-header bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- لۆگۆ و ناونیشانی یەکگرتوو -->
+        <button type="button" data-section="overview" class="flex items-center gap-2.5 shrink-0 group text-right">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight block">دەفتەر پلان</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">پلانەر و ڕێکخەری کارەکان</span>
+          </div>
+        </button>
+
+        <!-- پێڕستی سەرەکی (دێسکتۆپ) -->
+        <nav class="hidden lg:flex items-center gap-1.5" aria-label="پێڕستی سەرەکی">
+          <button type="button" data-section="overview" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition">دەربارەی پڕۆژە</button>
+          <button type="button" data-section="planner" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition">دەفتەر پلان</button>
+          <button type="button" data-section="ai" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition">یاریدەدەری AI</button>
+          <button type="button" data-section="feedback" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition">فیدباک</button>
+        </nav>
+
+        <!-- دوگمەی دۆخی تاریک/ڕووناک و مینیۆی مۆبایل -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="themeToggle"
+            aria-label="گۆڕینی دۆخی ڕووناکی"
+            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+          >
+            <!-- ئایکۆنی خۆر (لە دۆخی تاریکدا دەردەکەوێت) -->
+            <svg id="sunIcon" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- ئایکۆنی مانگ (لە دۆخی ڕووناکدا دەردەکەوێت) -->
+            <svg id="moonIcon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            aria-label="کردنەوەی پێڕست"
+            class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- پێڕستی مۆبایل -->
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+        <button type="button" data-section="overview" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold transition">دەربارەی پڕۆژە</button>
+        <button type="button" data-section="planner" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold transition">دەفتەر پلان</button>
+        <button type="button" data-section="ai" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold transition">یاریدەدەری AI</button>
+        <button type="button" data-section="feedback" class="nav-btn w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold transition">فیدباک</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ناوەڕۆکی سەرەکی -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
+
+    <!-- بەشی ١: دەربارەی پڕۆژە -->
+    <section id="section-overview" class="app-section space-y-6">
+      <div class="rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+          <div class="max-w-3xl space-y-4">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+              باسکردنی پڕۆژە • دەفتەر پلان
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+              دەفتەر پلانێکی زیرەک و ڕێک بۆ قوتابیان و خەڵک
+            </h1>
+            <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+              ئەم ماڵپەڕە بۆ ئەوە دروست کراوە قوتابیان و هاووڵاتیان بتوانن ئەرک، وانە، مۆڵەت و کارە ڕۆژانەکانیان تۆمار بکەن، بە ڕوونی بزانن چ کارێکیان ماوە و چ کارێکیان تەواو کردووە، لەگەڵ دۆخی تاریک/ڕووناک، یاریدەدەری AI تایبەت بەم ماڵپەڕە و بەشی فیدباک.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button type="button" data-section="planner" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                چوونە ناو دەفتەر پلان
+              </button>
+              <button type="button" data-section="ai" class="px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                پرسیار لە AI ماڵپەڕ
+              </button>
+              <button type="button" data-section="feedback" class="px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ناردنی فیدباک
+              </button>
+            </div>
+          </div>
+
+          <!-- ئامارە خێراکان -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 shrink-0">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4 text-center min-w-[115px]">
+              <div id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0</div>
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">کۆی کارەکان</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4 text-center min-w-[115px]">
+              <div id="statPending" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">ماوە</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4 text-center min-w-[115px]">
+              <div id="statCompleted" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">تەواوکراو</div>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4 text-center min-w-[115px]">
+              <div id="statRate" class="text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400">0%</div>
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">ڕێژەی تەواوکردن</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- پێڕستی بەشەکانی پڕۆژە -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <button type="button" data-section="overview" class="text-right rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 hover:border-indigo-400 hover:-translate-y-0.5 transition space-y-2 shadow-sm">
+          <div class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">٠١ • باسکردنی پڕۆژە</div>
+          <h2 class="text-lg font-extrabold">دەربارەی پڕۆژە</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">ناساندنی ئامانجی دەفتەر پلان بۆ قوتابیان و خەڵک لەگەڵ پوختەی ئامارەکان.</p>
+        </button>
+        <button type="button" data-section="planner" class="text-right rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 hover:border-indigo-400 hover:-translate-y-0.5 transition space-y-2 shadow-sm">
+          <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400">٠٢ • ڕێکخستنی کار</div>
+          <h2 class="text-lg font-extrabold">دەفتەر پلان</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">تۆمارکردن، دەستکاریکردن، سڕینەوە و فلتەرکردنی کارە ماوە و تەواوکراوەکان.</p>
+        </button>
+        <button type="button" data-section="ai" class="text-right rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 hover:border-indigo-400 hover:-translate-y-0.5 transition space-y-2 shadow-sm">
+          <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">٠٣ • یاریدەدەری سنووردار</div>
+          <h2 class="text-lg font-extrabold">یاریدەدەری AI</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">چاتێک کە تەنیا وەڵامی پرسیارەکانی پەیوەست بەم ماڵپەڕە دەداتەوە.</p>
+        </button>
+        <button type="button" data-section="feedback" class="text-right rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 hover:border-indigo-400 hover:-translate-y-0.5 transition space-y-2 shadow-sm">
+          <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400">٠٤ • هەڵسەنگاندن</div>
+          <h2 class="text-lg font-extrabold">فیدباک</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">ناردنی بۆچوون و ئەستێرەی هەڵسەنگاندن بۆ باشترکردنی ماڵپەڕەکە.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- بەشی ٢: دەفتەر پلان -->
+    <section id="section-planner" class="app-section hidden space-y-6">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold">دەفتەر پلان — کار و ئەرکەکان</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">بە خێرایی بزانە چ کارێکت ماوە و چ کارێکت تەواو کردووە.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-left">
+              <div class="text-xs font-bold text-slate-500 dark:text-slate-400">ڕێژەی تەواوکردن</div>
+              <div id="plannerProgressText" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">0%</div>
+            </div>
+            <div class="w-28 h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="plannerProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- فۆڕمی زیادکردن یان دەستکاریکردنی کار -->
+        <form id="taskForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 p-4 rounded-2xl mb-6">
+          <input type="hidden" id="taskEditId" value="" />
+          <div class="lg:col-span-2">
+            <label for="taskTitle" class="block text-xs font-bold mb-1">ناونیشانی کار / ئەرک *</label>
+            <input type="text" id="taskTitle" required placeholder="بۆ نموونە: خوێندنی بەشی سێیەمی ماتماتیک" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="taskCategory" class="block text-xs font-bold mb-1">پۆلێن</label>
+            <select id="taskCategory" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="study">خوێندن / قوتابی</option>
+              <option value="work">کار</option>
+              <option value="personal">کەسی</option>
+            </select>
+          </div>
+          <div>
+            <label for="taskDueDate" class="block text-xs font-bold mb-1">کات / مۆڵەت</label>
+            <input type="date" id="taskDueDate" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="taskPriority" class="block text-xs font-bold mb-1">ئاستی گرنگی</label>
+            <select id="taskPriority" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="high">بەرز</option>
+              <option value="medium" selected>مامناوەند</option>
+              <option value="low">نزم</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="submit" id="taskSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              + زیادکردن
+            </button>
+            <button type="button" id="taskCancelEditBtn" class="hidden py-2.5 px-3 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              پاشگەز
+            </button>
+          </div>
+        </form>
+
+        <!-- فلتەر و گەڕان لە کارەکان -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-task-filter="all" class="task-filter-btn px-4 py-2 rounded-full text-sm font-semibold border transition">هەموو کارەکان</button>
+            <button type="button" data-task-filter="pending" class="task-filter-btn px-4 py-2 rounded-full text-sm font-semibold border transition">کارە ماوەکان</button>
+            <button type="button" data-task-filter="completed" class="task-filter-btn px-4 py-2 rounded-full text-sm font-semibold border transition">کارە تەواوکراوەکان</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="search" id="taskSearch" placeholder="گەڕان لە کارەکان..." class="w-full md:w-64 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="restoreSampleTasksBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+              نموونەی سەرەتایی
+            </button>
+          </div>
+        </div>
+
+        <!-- لیستی کارەکان -->
+        <div id="tasksList" class="space-y-3"></div>
+        <div id="tasksEmpty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-3">
+          <p id="tasksEmptyTitle" class="text-sm font-semibold text-slate-600 dark:text-slate-300">هێشتا هیچ کارێک تۆمار نەکراوە.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">یەکەم کار یان ئەرکی خۆت لە فۆڕمی سەرەوە زیاد بکە بۆ دەستپێکردن.</p>
+          <button type="button" id="emptyAddTaskBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            + زیادکردنی یەکەم کار
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- بەشی ٣: یاریدەدەری AI -->
+    <section id="section-ai" class="app-section hidden">
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm max-w-4xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 mb-1">
+              سنووردار بەم ماڵپەڕە
+            </span>
+            <h2 class="text-2xl font-extrabold">یاریدەدەری AI ماڵپەڕ</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">تەنیا وەڵامی پرسیارەکانی پەیوەست بە «دەفتەر پلان» دەداتەوە؛ پرسیاری دەرەوەی ماڵپەڕ وەڵام ناداتەوە.</p>
+          </div>
+          <button type="button" id="clearAiChatBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition self-start">
+            پاککردنەوەی چات
+          </button>
+        </div>
+
+        <!-- پرسیارە خێراکان -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-ai-prompt="ئەم ماڵپەڕە چییە؟" class="ai-quick-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">ئەم ماڵپەڕە چییە؟</button>
+          <button type="button" data-ai-prompt="چۆن کارێک زیاد بکەم و بزانم چیم ماوە؟" class="ai-quick-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">چۆن کارێک زیاد بکەم؟</button>
+          <button type="button" data-ai-prompt="چۆن دۆخی تاریک چالاک بکەم؟" class="ai-quick-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">چۆن دۆخی تاریک چالاک بکەم؟</button>
+          <button type="button" data-ai-prompt="بەشی فیدباک چۆن کار دەکات؟" class="ai-quick-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 transition">بەشی فیدباک چۆن کار دەکات؟</button>
+        </div>
+
+        <!-- مێژووی چات -->
+        <div id="aiMessages" class="space-y-3 max-h-[420px] overflow-y-auto p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800"></div>
+
+        <!-- فۆڕمی ناردنی پرسیار -->
+        <form id="aiForm" class="flex gap-2">
+          <input
+            type="text"
+            id="aiInput"
+            required
+            placeholder="پرسیارێک لەبارەی ئەم ماڵپەڕە بنووسە..."
+            class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+            ناردن
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- بەشی ٤: فیدباک -->
+    <section id="section-feedback" class="app-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- فۆڕمی ناردنی فیدباک -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm h-fit">
+          <h2 class="text-xl font-extrabold mb-1">ناردنی فیدباک</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">بۆچوون و هەڵسەنگاندنت یارمەتیمان دەدات دەفتەر پلان باشتر بکەین.</p>
+
+          <form id="feedbackForm" class="space-y-4">
+            <div>
+              <label for="feedbackName" class="block text-sm font-bold mb-1">ناو *</label>
+              <input type="text" id="feedbackName" required placeholder="ناوی تۆ" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <div>
+              <label for="feedbackRole" class="block text-sm font-bold mb-1">جۆری بەکارهێنەر</label>
+              <select id="feedbackRole" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="قوتابی">قوتابی</option>
+                <option value="خەڵک / گشتی">خەڵک / گشتی</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1">هەڵسەنگاندن (١ تا ٥ ئەستێرە)</label>
+              <div id="starRating" class="flex items-center gap-1.5">
+                <button type="button" data-rating="1" aria-label="١ ئەستێرە" class="star-btn text-2xl leading-none transition">★</button>
+                <button type="button" data-rating="2" aria-label="٢ ئەستێرە" class="star-btn text-2xl leading-none transition">★</button>
+                <button type="button" data-rating="3" aria-label="٣ ئەستێرە" class="star-btn text-2xl leading-none transition">★</button>
+                <button type="button" data-rating="4" aria-label="٤ ئەستێرە" class="star-btn text-2xl leading-none transition">★</button>
+                <button type="button" data-rating="5" aria-label="٥ ئەستێرە" class="star-btn text-2xl leading-none transition">★</button>
+                <span id="ratingValueLabel" class="mr-2 text-xs font-bold text-slate-500 dark:text-slate-400">٥ / ٥</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="feedbackMessage" class="block text-sm font-bold mb-1">پەیام / بۆچوون *</label>
+              <textarea id="feedbackMessage" rows="4" required placeholder="چۆن دەفتەر پلان بۆ تۆ سوودبەخش بوو؟" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              ناردنی فیدباک
+            </button>
+          </form>
+        </div>
+
+        <!-- لیستی فیدباکە تۆمارکراوەکان -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <h2 class="text-xl font-extrabold">فیدباکە تۆمارکراوەکان</h2>
+            <span id="feedbackCount" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">٠ فیدباک</span>
+          </div>
+          <div id="feedbackList" class="space-y-3"></div>
+          <div id="feedbackEmpty" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">هێشتا هیچ فیدباکێک تۆمار نەکراوە.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">یەکەم کەس بە بۆ ناردنی بۆچوون و هەڵسەنگاندنی خۆت.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- پێڕستی خوارەوە (Footer) -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500 dark:text-slate-400">
+      <span>دەفتەر پلان — پلانەر و ڕێکخەری کارەکان بۆ قوتابیان و خەڵک</span>
+      <button type="button" id="restoreDefaultsBtn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+        گەڕاندنەوەی داتای نموونەیی
+      </button>
+    </div>
+  </footer>
+
+  <!-- نامەی ئاگادارکردنەوە (Toast) -->
+  <div id="toast" class="fixed bottom-5 left-5 z-[60] hidden rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 text-sm font-semibold shadow-xl"></div>
+
+  <script>
+    // کلیلەکانی localStorage
+    const TASKS_KEY = 'daftar_plan_tasks_v1';
+    const FEEDBACK_KEY = 'daftar_plan_feedback_v1';
+    const THEME_KEY = 'daftar_plan_theme_v1';
+
+    const CATEGORY_TEXT = {
+      study: 'خوێندن / قوتابی',
+      work: 'کار',
+      personal: 'کەسی',
+    };
+
+    const PRIORITY_TEXT = {
+      high: 'گرنگی بەرز',
+      medium: 'مامناوەند',
+      low: 'نزم',
+    };
+
+    const SAMPLE_TASKS = [
+      {
+        id: 'task-1',
+        title: 'پێداچوونەوەی وانەی فیزیا بۆ تاقیکردنەوە',
+        category: 'study',
+        dueDate: '2026-12-31',
+        priority: 'high',
+        completed: false,
+      },
+      {
+        id: 'task-2',
+        title: 'ناردنی ڕاپۆرتی مانگانەی پڕۆژە',
+        category: 'work',
+        dueDate: '2026-12-30',
+        priority: 'medium',
+        completed: true,
+      },
+      {
+        id: 'task-3',
+        title: 'کڕینی پێداویستییەکانی دەفتەر و قەڵەم',
+        category: 'personal',
+        dueDate: '2027-01-02',
+        priority: 'low',
+        completed: false,
+      },
+    ];
+
+    const SAMPLE_FEEDBACK = [
+      {
+        id: 'fb-1',
+        name: 'ئارام کەریم',
+        role: 'قوتابی',
+        rating: 5,
+        message: 'زۆر ڕێک و سادەیە؛ بە ئاسانی دەزانم چ وانە و ئەرکێکم ماوە.',
+        date: '2026-12-28',
+      },
+      {
+        id: 'fb-2',
+        name: 'سازان محەمەد',
+        role: 'خەڵک / گشتی',
+        rating: 5,
+        message: 'دۆخی تاریک و فلتەری کارە ماوە و تەواوکراوەکان زۆر بەسوودن.',
+        date: '2026-12-29',
+      },
+    ];
+
+    let state = {
+      section: 'overview',
+      tasks: [],
+      taskFilter: 'all',
+      taskSearch: '',
+      feedback: [],
+      rating: 5,
+      aiMessages: [
+        {
+          sender: 'ai',
+          text: 'سڵاو! من یاریدەدەری AI ماڵپەڕی «دەفتەر پلان»م. تەنیا دەتوانم وەڵامی پرسیارەکانی پەیوەست بەم ماڵپەڕە، بەشەکانی، چۆنیەتی تۆمارکردنی کارەکان، دۆخی تاریک و فیدباک بدەمەوە.',
+        },
+      ],
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function loadArray(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveArray(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch {}
+    }
+
+    // دۆخی تاریک و ڕووناک
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch {}
+    }
+
+    function initTheme() {
+      let isDark = false;
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch {}
+      applyTheme(isDark);
+    }
+
+    // گۆڕینی بەشەکانی پێڕست
+    function setSection(sectionId) {
+      state.section = sectionId;
+      document.querySelectorAll('.app-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `section-${sectionId}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.section === sectionId;
+        const isMobile = Boolean(btn.closest('#mobileMenu'));
+        btn.className = (active
+          ? 'nav-btn rounded-xl text-sm font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition '
+          : 'nav-btn rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent transition ')
+          + (isMobile ? 'w-full text-right px-4 py-2.5' : 'px-3.5 py-2');
+      });
+      document.getElementById('mobileMenu').classList.add('hidden');
+    }
+
+    // ئامار و ڕێژەی تەواوکردن
+    function updateStats() {
+      const total = state.tasks.length;
+      const completed = state.tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+      const rate = total ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statCompleted').textContent = completed;
+      document.getElementById('statRate').textContent = `${rate}%`;
+
+      document.getElementById('plannerProgressText').textContent = `${rate}%`;
+      document.getElementById('plannerProgressBar').style.width = `${rate}%`;
+    }
+
+    // ڕێندەرکردنی دەفتەر پلان
+    function renderTasks() {
+      updateStats();
+
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const active = btn.dataset.taskFilter === state.taskFilter;
+        btn.className = active
+          ? 'task-filter-btn px-4 py-2 rounded-full text-sm font-bold bg-indigo-600 text-white border border-indigo-600 transition'
+          : 'task-filter-btn px-4 py-2 rounded-full text-sm font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 transition';
+      });
+
+      const q = state.taskSearch.trim().toLowerCase();
+      const filtered = state.tasks.filter(task => {
+        if (state.taskFilter === 'pending' && task.completed) return false;
+        if (state.taskFilter === 'completed' && !task.completed) return false;
+        if (!q) return true;
+        return [task.title, CATEGORY_TEXT[task.category] || '', task.dueDate || ''].join(' ').toLowerCase().includes(q);
+      });
+
+      const list = document.getElementById('tasksList');
+      const empty = document.getElementById('tasksEmpty');
+      const emptyTitle = document.getElementById('tasksEmptyTitle');
+
+      if (!filtered.length) {
+        list.innerHTML = '';
+        emptyTitle.textContent = (state.taskFilter !== 'all' || q)
+          ? 'هیچ کارێک لەم فلتەرەدا نەدۆزرایەوە.'
+          : 'هێشتا هیچ کارێک تۆمار نەکراوە.';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = filtered.map(task => {
+        const statusBadge = task.completed
+          ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">تەواوکراو</span>'
+          : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300">ماوە</span>';
+
+        return `
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <input
+                type="checkbox"
+                data-toggle-task="${escapeHtml(task.id)}"
+                ${task.completed ? 'checked' : ''}
+                class="mt-1 w-5 h-5 rounded accent-indigo-600 cursor-pointer"
+              />
+              <div class="space-y-1">
+                <div class="font-bold text-sm sm:text-base ${task.completed ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
+                  ${escapeHtml(task.title)}
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold">${CATEGORY_TEXT[task.category] || task.category}</span>
+                  <span>${PRIORITY_TEXT[task.priority] || ''}</span>
+                  ${task.dueDate ? `<span>مۆڵەت: ${escapeHtml(task.dueDate)}</span>` : ''}
+                  ${statusBadge}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <button type="button" data-edit-task="${escapeHtml(task.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition">
+                دەستکاری
+              </button>
+              <button type="button" data-delete-task="${escapeHtml(task.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                سڕینەوە
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // یاریدەدەری AI سنووردار بەم ماڵپەڕە
+    function getWebsiteOnlyAiReply(question) {
+      const q = question.trim().toLowerCase();
+      const total = state.tasks.length;
+      const completed = state.tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+
+      const isAboutTasks =
+        q.includes('کار') || q.includes('ئەرک') || q.includes('زیاد') || q.includes('ماوە') || q.includes('تەواو') || q.includes('قوتابی') || q.includes('پلان');
+      const isAboutTheme =
+        q.includes('تاریک') || q.includes('ڕووناک') || q.includes('dark') || q.includes('مۆد');
+      const isAboutFeedback =
+        q.includes('فیدباک') || q.includes('بۆچوون') || q.includes('هەڵسەنگاندن') || q.includes('ئەستێرە');
+      const isAboutSections =
+        q.includes('بەش') || q.includes('پێڕست') || q.includes('مینیۆ');
+      const isAboutWebsite =
+        q.includes('ماڵپەڕ') || q.includes('پڕۆژە') || q.includes('دەفتەر پلان') || q.includes('چییە') || q.includes('ئامانج');
+
+      if (isAboutTasks) {
+        return `لە بەشی «دەفتەر پلان» دەتوانیت کار و ئەرک زیاد بکەیت، پۆلێن (خوێندن/قوتابی، کار، کەسی)، مۆڵەت و ئاستی گرنگی دیاری بکەیت. ئێستا لە ماڵپەڕەکەتدا ${total} کار هەیە: ${pending} کار ماوە و ${completed} کار تەواوکراوە.`;
+      }
+      if (isAboutTheme) {
+        return 'دەتوانیت لە ڕێگەی دوگمەی مانگ/خۆر لە سەرەوەی ماڵپەڕەکە دۆخی ڕووناک و تاریک بگۆڕیت؛ هەڵبژاردنەکەت لە وێبگەڕدا پاشەکەوت دەکرێت.';
+      }
+      if (isAboutFeedback) {
+        return 'بەشی «فیدباک» بۆ ناردنی ناو، جۆری بەکارهێنەر (قوتابی یان خەڵک)، هەڵسەنگاندن لە ١ تا ٥ ئەستێرە و پەیامەکەتە، و لەناو localStorage پیشان دەدرێت.';
+      }
+      if (isAboutSections) {
+        return 'پێڕستی ماڵپەڕەکە لە ٤ بەش پێکدێت: دەربارەی پڕۆژە، دەفتەر پلان، یاریدەدەری AI، و فیدباک.';
+      }
+      if (isAboutWebsite) {
+        return '«دەفتەر پلان» ماڵپەڕێکی دەفتەر پلانە بە کوردی (RTL) بۆ قوتابیان و خەڵک تا کارەکانیان تۆمار بکەن، بزانن چی ماوە و چی تەواو بووە، دۆخی تاریک بەکاربێنن، پرسیاری پەیوەست بە ماڵپەڕ بکەن و فیدباک بنێرن.';
+      }
+
+      return 'ببورە، من تەنیا بۆ وەڵامدانەوەی پرسیارەکانی پەیوەست بەم ماڵپەڕە («دەفتەر پلان»، بەشەکانی، کارەکان، دۆخی تاریک و فیدباک) دروست کراوم و ناتوانم وەڵامی پرسیاری دەرەوەی ماڵپەڕ بدەمەوە.';
+    }
+
+    function renderAiMessages() {
+      const box = document.getElementById('aiMessages');
+      box.innerHTML = state.aiMessages.map(msg => {
+        const isUser = msg.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
+            <div class="max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+              isUser
+                ? 'bg-indigo-600 text-white'
+                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'
+            }">
+              ${escapeHtml(msg.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ڕێندەرکردنی فیدباک
+    function renderRatingStars() {
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const val = Number(btn.dataset.rating);
+        btn.className = val <= state.rating
+          ? 'star-btn text-2xl leading-none text-amber-400 transition'
+          : 'star-btn text-2xl leading-none text-slate-300 dark:text-slate-700 transition';
+      });
+      document.getElementById('ratingValueLabel').textContent = `${state.rating} / ٥`;
+    }
+
+    function renderFeedback() {
+      document.getElementById('feedbackCount').textContent = `${state.feedback.length} فیدباک`;
+      const list = document.getElementById('feedbackList');
+      const empty = document.getElementById('feedbackEmpty');
+
+      if (!state.feedback.length) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = state.feedback.map(item => `
+        <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm">${escapeHtml(item.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 font-semibold">${escapeHtml(item.role)}</span>
+            </div>
+            <span class="text-xs text-slate-400">${escapeHtml(item.date)}</span>
+          </div>
+          <div class="text-amber-400 text-sm">${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)}</div>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.message)}</p>
+        </div>
+      `).join('');
+    }
+
+    function resetTaskForm() {
+      document.getElementById('taskEditId').value = '';
+      document.getElementById('taskForm').reset();
+      document.getElementById('taskSubmitBtn').textContent = '+ زیادکردن';
+      document.getElementById('taskCancelEditBtn').classList.add('hidden');
+    }
+
+    function bindEvents() {
+      // دۆخی تاریک/ڕووناک
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      // مینیۆی مۆبایل
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+
+      // گۆڕینی بەشەکان لە پێڕست و کارتەکان
+      document.querySelectorAll('[data-section]').forEach(el => {
+        el.addEventListener('click', () => setSection(el.dataset.section));
+      });
+
+      // فۆڕمی زیادکردن/دەستکاریکردنی کار
+      document.getElementById('taskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('taskEditId').value;
+        const title = document.getElementById('taskTitle').value.trim();
+        if (!title) return;
+
+        const payload = {
+          title,
+          category: document.getElementById('taskCategory').value,
+          dueDate: document.getElementById('taskDueDate').value,
+          priority: document.getElementById('taskPriority').value,
+        };
+
+        if (editId) {
+          state.tasks = state.tasks.map(t => t.id === editId ? { ...t, ...payload } : t);
+          showToast('کارەکە دەستکاری کرا.');
+        } else {
+          state.tasks.unshift({ id: 'task-' + Date.now(), ...payload, completed: false });
+          showToast('کارێکی نوێ زیاد کرا.');
+        }
+
+        saveArray(TASKS_KEY, state.tasks);
+        resetTaskForm();
+        renderTasks();
+      });
+
+      document.getElementById('taskCancelEditBtn').addEventListener('click', resetTaskForm);
+
+      document.getElementById('emptyAddTaskBtn').addEventListener('click', () => {
+        document.getElementById('taskTitle').focus();
+      });
+
+      // فلتەر و گەڕانی کارەکان
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.taskFilter = btn.dataset.taskFilter;
+          renderTasks();
+        });
+      });
+
+      document.getElementById('taskSearch').addEventListener('input', (e) => {
+        state.taskSearch = e.target.value;
+        renderTasks();
+      });
+
+      // کردارەکانی سەر کارەکان
+      document.getElementById('tasksList').addEventListener('change', (e) => {
+        const id = e.target.dataset.toggleTask;
+        if (!id) return;
+        state.tasks = state.tasks.map(t => t.id === id ? { ...t, completed: e.target.checked } : t);
+        saveArray(TASKS_KEY, state.tasks);
+        renderTasks();
+      });
+
+      document.getElementById('tasksList').addEventListener('click', (e) => {
+        const editId = e.target.dataset.editTask;
+        const delId = e.target.dataset.deleteTask;
+
+        if (editId) {
+          const task = state.tasks.find(t => t.id === editId);
+          if (!task) return;
+          document.getElementById('taskEditId').value = task.id;
+          document.getElementById('taskTitle').value = task.title;
+          document.getElementById('taskCategory').value = task.category;
+          document.getElementById('taskDueDate').value = task.dueDate || '';
+          document.getElementById('taskPriority').value = task.priority || 'medium';
+          document.getElementById('taskSubmitBtn').textContent = 'پاشەکەوت';
+          document.getElementById('taskCancelEditBtn').classList.remove('hidden');
+          setSection('planner');
+        }
+
+        if (delId) {
+          state.tasks = state.tasks.filter(t => t.id !== delId);
+          saveArray(TASKS_KEY, state.tasks);
+          renderTasks();
+          showToast('کارەکە سڕایەوە.');
+        }
+      });
+
+      document.getElementById('restoreSampleTasksBtn').addEventListener('click', () => {
+        state.tasks = [...SAMPLE_TASKS];
+        saveArray(TASKS_KEY, state.tasks);
+        renderTasks();
+        showToast('نموونە سەرەتاییەکانی کارەکان بارکران.');
+      });
+
+      // چاتی یاریدەدەری AI
+      function sendAiQuestion(question) {
+        const q = question.trim();
+        if (!q) return;
+        state.aiMessages.push({ sender: 'user', text: q });
+        state.aiMessages.push({ sender: 'ai', text: getWebsiteOnlyAiReply(q) });
+        renderAiMessages();
+      }
+
+      document.getElementById('aiForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('aiInput');
+        sendAiQuestion(input.value);
+        input.value = '';
+      });
+
+      document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => sendAiQuestion(btn.dataset.aiPrompt));
+      });
+
+      document.getElementById('clearAiChatBtn').addEventListener('click', () => {
+        state.aiMessages = state.aiMessages.slice(0, 1);
+        renderAiMessages();
+      });
+
+      // فیدباک
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rating = Number(btn.dataset.rating) || 5;
+          renderRatingStars();
+        });
+      });
+
+      document.getElementById('feedbackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('feedbackName').value.trim();
+        const role = document.getElementById('feedbackRole').value;
+        const message = document.getElementById('feedbackMessage').value.trim();
+        if (!name || !message) return;
+
+        state.feedback.unshift({
+          id: 'fb-' + Date.now(),
+          name,
+          role,
+          rating: state.rating,
+          message,
+          date: new Date().toISOString().slice(0, 10),
+        });
+        saveArray(FEEDBACK_KEY, state.feedback);
+        document.getElementById('feedbackForm').reset();
+        state.rating = 5;
+        renderRatingStars();
+        renderFeedback();
+        showToast('فیدباکەکەت بە سەرکەوتوویی تۆمار کرا.');
+      });
+
+      // گەڕاندنەوەی داتای نموونەیی
+      document.getElementById('restoreDefaultsBtn').addEventListener('click', () => {
+        state.tasks = [...SAMPLE_TASKS];
+        state.feedback = [...SAMPLE_FEEDBACK];
+        saveArray(TASKS_KEY, state.tasks);
+        saveArray(FEEDBACK_KEY, state.feedback);
+        renderTasks();
+        renderFeedback();
+        showToast('داتای نموونەیی گەڕێنرایەوە.');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      state.tasks = loadArray(TASKS_KEY);
+      state.feedback = loadArray(FEEDBACK_KEY);
+      bindEvents();
+      setSection('overview');
+      renderTasks();
+      renderAiMessages();
+      renderRatingStars();
+      renderFeedback();
+    });
+  </script>
+</body>
+</html>
